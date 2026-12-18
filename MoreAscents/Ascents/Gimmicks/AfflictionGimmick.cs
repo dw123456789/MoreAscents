@@ -15,6 +15,7 @@ public class AfflictionGimmick : AscentGimmick {
         if (statusType == CharacterAfflictions.STATUSTYPE.Injury ||
             statusType == CharacterAfflictions.STATUSTYPE.Hunger ||
             statusType == CharacterAfflictions.STATUSTYPE.Weight ||
+            statusType == CharacterAfflictions.STATUSTYPE.Petrify ||
             !affliction.character.IsLocal ||
             (CharacterPatches.UpdateNormalStatuses.InUpdateNormalStatuses && statusType == CharacterAfflictions.STATUSTYPE.Cold)
         ) {
