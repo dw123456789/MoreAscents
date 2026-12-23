@@ -46,7 +46,11 @@ public class BingBongGimmick : AscentGimmick {
 
             // if unheld for too long, apply status effect
             if (BingBongMechanics.BingBongUnheldFor >= 15) {
-                character.refs.afflictions.AddStatus(CharacterAfflictions.STATUSTYPE.Crab, 0.05f * Time.deltaTime, false);
+                bool isSkelly = character.data.isSkeleton; // skeletons are not affected by crab, so make it a lot of curse instead in that case
+                character.refs.afflictions.AddStatus(
+                    isSkelly ? CharacterAfflictions.STATUSTYPE.Curse : CharacterAfflictions.STATUSTYPE.Crab, 
+                    (isSkelly ? 5 : 1) * (0.15f * Time.deltaTime),
+                    false);
                 break;
             }
         }
