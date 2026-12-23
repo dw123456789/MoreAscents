@@ -1,5 +1,4 @@
 ﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace MoreAscents;
@@ -13,30 +12,17 @@ public class OccultStatueGimmick : AscentGimmick {
         return "No more Revive Statues.";
     }
 
-    private List<Spawner> despawnQueue;
-    private readonly object despawnQueue_lockObj = new object();
     public override void RespawnChestExisted(Spawner chest) {
-        if (MoreAscents.Plugin.ascent13Disabler.Value)
+        if (Plugin.ascent13Disabler.Value)
             return;
-        lock (despawnQueue_lockObj) {
-            if (despawnQueue == null) { // create a coroutine to remove the statues later on.
-                                        // We need to do this as, apparently, bingbong doesnt spawn if the first statue is removed immediately??
-                despawnQueue = new List<Spawner>();
-                Plugin.Instance.StartCoroutine(DespawnStatusDelayed());
-            }
-            despawnQueue.Add(chest);
-        }
+
+        // create a coroutine to remove the statues later on.
+        // We need to do this as, apparently, bingbong doesnt spawn if the first statue is removed immediately??
+        Plugin.Instance.StartCoroutine(DespawnStatueDelayed(chest));
     }
 
-    private IEnumerator DespawnStatusDelayed() {
+    private IEnumerator DespawnStatueDelayed(Spawner chest) {
         yield return new WaitForSeconds(45); // should be more than enough time for bingbong to spawn while also not revealing the statues to the player
-        lock (despawnQueue_lockObj) {
-            if (despawnQueue != null) {
-                foreach (var item in despawnQueue) {
-                    item.gameObject.SetActive(false);
-                }
-                despawnQueue = null;
-            }
-        }
+        chest.gameObject?.SetActive(false); // ? because statue might have despawned when exiting out and starting a new run while those 45s are running
     }
 }
