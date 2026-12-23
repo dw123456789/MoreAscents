@@ -5,7 +5,11 @@ using System.Linq;
 namespace MoreAscents;
 
 public static class AscentGimmickHandler {
-    internal static readonly List<AscentGimmick> gimmicks = new();
+    internal static readonly List<AscentGimmick> gimmicks = [];
+
+    internal static bool IsGimmickActive<T>() where T : AscentGimmick {
+        return gimmicks.Single(x => x is T).active;
+    }
 
     internal static void MarkGimmicksAsActive(int ascentIndex) {
         int index = 0;

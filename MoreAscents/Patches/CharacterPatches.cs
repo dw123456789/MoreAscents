@@ -1,4 +1,7 @@
-﻿using HarmonyLib;
+﻿using BepInEx.Logging;
+using HarmonyLib;
+using Peak.Afflictions;
+using UnityEngine.TextCore.Text;
 
 namespace MoreAscents.Patches;
 
@@ -47,7 +50,7 @@ public class CharacterPatches {
     }
 
     [HarmonyPatch(typeof(CharacterAfflictions), "UpdateNormalStatuses")]
-    public static class UpdateNormalStatuses {
+    public static class CharacterAfflictions_UpdateNormalStatuses {
         public static bool InUpdateNormalStatuses = false;
 
         [HarmonyPrefix]
@@ -64,6 +67,40 @@ public class CharacterPatches {
         [HarmonyPostfix]
         public static void Postfix() {
             InUpdateNormalStatuses = false;
+        }
+    }
+
+    [HarmonyPatch(typeof(CharacterAfflictions), "ApplyStatusesFromFloatArray")]
+    public static class CharacterAfflictions_ApplyStatusesFromFloatArray {
+        public static bool InApplyStatusesFromFloatArray = false;
+        [HarmonyPrefix] public static void Prefix(CharacterAfflictions __instance) => InApplyStatusesFromFloatArray = true;
+        [HarmonyPostfix] public static void Postfix() => InApplyStatusesFromFloatArray = false;
+    }
+
+    [HarmonyPatch(typeof(CharacterAfflictions), "SetAll")]
+    public static class CharacterAfflictions_SetAll {
+        public static bool InSetAll = false;
+        [HarmonyPrefix] public static void Prefix(CharacterAfflictions __instance) => InSetAll = true;
+        [HarmonyPostfix] public static void Postfix() => InSetAll = false;
+    }
+
+    [HarmonyPatch(typeof(Affliction_Chaos), "OnApplied")]
+    public static class Pandora_OnApplied {
+        public static bool InPandoraReroll = false;
+        [HarmonyPrefix] public static void Prefix(CharacterAfflictions __instance) => InPandoraReroll = true;
+        [HarmonyPostfix] public static void Postfix() => InPandoraReroll = false;
+    }
+
+    [HarmonyPatch(typeof(CheckpointFlag), "Initialize")]
+    public static class Character_TryCheckpoint {
+        [HarmonyPostfix]
+        public static void Postfix(CheckpointFlag __instance) {
+            // on checkpoint respawn grant some crab damage to prevent infinite duping with generosity
+            if (AscentGimmickHandler.IsGimmickActive<AfflictionGimmick>()) { // but only if the affliction gimmick is active
+                bool isSkelly = __instance.planterCharacter.data.isSkeleton;
+                // skeletons are not affected by crab, so make it a lot of curse instead in that case
+                __instance.currentStatuses[(int)(isSkelly ? CharacterAfflictions.STATUSTYPE.Curse : CharacterAfflictions.STATUSTYPE.Crab)] += (isSkelly ? 5 : 1) * 0.1f;
+            }
         }
     }
 
